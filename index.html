@@ -2157,10 +2157,8 @@
       }
     });
 
-    // === ŞİFRELİ ÜRÜN FİYAT YÖNETİM PANELİ (SADECE FİYAT DEĞİŞTİRME) ===
-    const PRICE_CLOUD_KEY = "g6c6guf0";
-    const PRICE_CLOUD_ITEM = "aysem_fiyat_v1";
-    const ADMIN_PIN = "46elb46";
+    // === ŞİFRELİ ÜRÜN & FİYAT YÖNETİM PANELİ (FIREBASE AUTHENTICATION KORUMALI) ===
+    const ADMIN_UID = "WO5bZjmSxTSXwFB3nF5oo9BaBww1";
     let isPriceAdminUnlocked = false;
 
     function applyPackedPrices(packedStr) {
@@ -2234,23 +2232,67 @@
       if (modal) modal.classList.add("hidden");
     }
 
-    function checkPriceAdminPin() {
+    async function checkPriceAdminPin() {
       const pinInput = document.getElementById("adminPinInput");
       const errEl = document.getElementById("adminPinError");
+      const loginBtn = document.getElementById("adminLoginBtn");
       if (!pinInput) return;
-      if (pinInput.value.trim() === ADMIN_PIN) {
-        isPriceAdminUnlocked = true;
-        if (errEl) errEl.classList.add("hidden");
-        showPriceEditorScreen();
-      } else {
-        if (errEl) errEl.classList.remove("hidden");
+      const password = pinInput.value.trim();
+      if (!password) {
+        if (errEl) {
+          errEl.textContent = "❌ Lütfen yönetici şifresini girin.";
+          errEl.classList.remove("hidden");
+        }
+        return;
       }
+
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Doğrulanıyor...";
+      }
+      if (errEl) errEl.classList.add("hidden");
+
+      try {
+        if (window.aysemFirebaseReady) {
+          await window.aysemFirebaseReady;
+        }
+        await window.AysemFirebase.loginAdmin(password);
+        isPriceAdminUnlocked = true;
+        showPriceEditorScreen();
+      } catch (err) {
+        isPriceAdminUnlocked = false;
+        if (errEl) {
+          if (err && err.code === "auth/too-many-requests") {
+            errEl.textContent = "⛔ Çok fazla hatalı deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.";
+          } else {
+            errEl.textContent = "❌ Hatalı şifre girdiniz, lütfen tekrar deneyin.";
+          }
+          errEl.classList.remove("hidden");
+        }
+      } finally {
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Fiyat Listesini Aç →";
+        }
+      }
+    }
+
+    async function logoutPriceAdmin() {
+      try {
+        if (window.AysemFirebase && typeof window.AysemFirebase.logoutAdmin === "function") {
+          await window.AysemFirebase.logoutAdmin();
+        }
+      } catch (e) {}
+      isPriceAdminUnlocked = false;
+      closePriceAdminModal();
     }
 
     function showPriceEditorScreen() {
       document.getElementById("pricePinScreen").classList.add("hidden");
       const editorScreen = document.getElementById("priceEditorScreen");
       editorScreen.classList.remove("hidden");
+      const logoutBtn = document.getElementById("adminLogoutBtn");
+      if (logoutBtn) logoutBtn.classList.remove("hidden");
       switchAdminTab("list");
       renderAdminProductList();
     }
@@ -2641,7 +2683,10 @@
 
           </div>
         </div>
-        <button onclick="closePriceAdminModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm" aria-label="Kapat">✕</button>
+        <div class="flex items-center gap-1.5">
+          <button id="adminLogoutBtn" onclick="logoutPriceAdmin()" class="hidden px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xs" title="Oturumu Kapat">🚪 Çıkış</button>
+          <button onclick="closePriceAdminModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm" aria-label="Kapat">✕</button>
+        </div>
       </div>
 
       <!-- 1. Aşama: Şifre Giriş Ekranı -->
@@ -2662,6 +2707,7 @@
           <p id="adminPinError" class="hidden text-xs font-bold text-red-600 text-center mt-2">❌ Hatalı şifre girdiniz, lütfen tekrar deneyin.</p>
         </div>
         <button
+          id="adminLoginBtn"
           onclick="checkPriceAdminPin()"
           class="w-full py-3.5 px-4 rounded-xl bg-brand-green hover:bg-brand-greenDark text-white font-bold text-sm shadow-md transition-all"
         >
@@ -3013,6 +3059,12 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
       getFirestore,
       collection,
       doc,
@@ -3032,9 +3084,34 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
+    onAuthStateChanged(auth, (user) => {
+      const isValidAdmin = Boolean(user && user.uid === "WO5bZjmSxTSXwFB3nF5oo9BaBww1");
+      if (typeof isPriceAdminUnlocked !== "undefined") {
+        isPriceAdminUnlocked = isValidAdmin;
+      }
+      const logoutBtn = document.getElementById("adminLogoutBtn");
+      if (logoutBtn) {
+        if (isValidAdmin) logoutBtn.classList.remove("hidden");
+        else logoutBtn.classList.add("hidden");
+      }
+    });
+
     window.AysemFirebase = {
+      async loginAdmin(password) {
+        const cred = await signInWithEmailAndPassword(auth, "admin@aysemgida.com.tr", password);
+        if (!cred.user || cred.user.uid !== "WO5bZjmSxTSXwFB3nF5oo9BaBww1") {
+          await signOut(auth);
+          throw new Error("Yetkisiz hesap");
+        }
+        return cred.user;
+      },
+
+      async logoutAdmin() {
+        await signOut(auth);
+      },
       async fetchProducts() {
         const snap = await getDocs(collection(db, "products"));
         const list = [];
