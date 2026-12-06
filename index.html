@@ -2186,101 +2186,29 @@
       }
     }
 
+    window.aysemFirebaseReady = new Promise((resolve) => {
+      window._resolveAysemFirebase = resolve;
+    });
+
     async function loadCloudPrices() {
       try {
-        const savedFullCatalog = localStorage.getItem("aysem_full_catalog_v2");
-        if (savedFullCatalog) {
-          try {
-            const parsedCat = JSON.parse(savedFullCatalog);
-            if (Array.isArray(parsedCat) && parsedCat.length >= PRODUCTS.length) {
-              PRODUCTS.length = 0;
-              parsedCat.forEach((item) => PRODUCTS.push(item));
-              renderProducts();
-              updateDrawerUI();
-            }
-          } catch (e) {}
+        if (window.aysemFirebaseReady) {
+          await window.aysemFirebaseReady;
         }
-        const cached = localStorage.getItem("aysem_fiyat_cache");
-        if (cached) applyPackedPrices(cached);
-        const cloudRes = await fetch("https://api.restful-api.dev/objects/ff808181a09d98f701a1737207010802", { cache: "no-store" });
-        if (cloudRes.ok) {
-          const cloudJson = await cloudRes.json();
-          if (cloudJson && cloudJson.data) {
-            let changed = false;
-            if (typeof cloudJson !== "undefined" && cloudJson && cloudJson.data && cloudJson.data._ext) {
-              try {
-                const extRes = await fetch(`https://bytebin.lucko.me/${cloudJson.data._ext}`);
-                if (extRes.ok) {
-                  const extCatalog = await extRes.json();
-                  if (Array.isArray(extCatalog) && extCatalog.length > 0) {
-                    PRODUCTS.length = 0;
-                    extCatalog.forEach((item) => PRODUCTS.push(item));
-                    localStorage.setItem("aysem_full_catalog_v2", JSON.stringify(PRODUCTS));
-                    changed = true;
-                  }
-                }
-              } catch (extErr) {}
+        if (window.AysemFirebase && typeof window.AysemFirebase.fetchProducts === "function") {
+          const remoteProducts = await window.AysemFirebase.fetchProducts();
+          if (Array.isArray(remoteProducts) && remoteProducts.length > 0) {
+            PRODUCTS.length = 0;
+            remoteProducts.forEach((item) => PRODUCTS.push(item));
+            renderProducts();
+            updateDrawerUI();
+            if (isPriceAdminUnlocked) {
+              renderAdminProductList();
             }
-            Object.entries(cloudJson.data).forEach(([id, val]) => {
-              const prod = PRODUCTS.find((p) => p.id === id);
-              const numVal = Number(val);
-              if (prod && numVal > 0 && prod.price !== numVal) {
-                prod.price = numVal;
-                changed = true;
-              }
-            });
-            if (changed) {
-              renderProducts();
-              updateDrawerUI();
-            }
-            return;
-          }
-        }
-        const ghRes = await fetch(`https://api.github.com/repos/ffyy1601-spec/aysem/contents/fiyatlar.json?t=${Date.now()}`, { cache: "no-store" });
-        if (ghRes.ok) {
-          const ghData = await ghRes.json();
-          if (ghData && ghData.content) {
-            const priceObj = JSON.parse(atob(ghData.content.replace(/\s/g, "")));
-            let changed = false;
-            if (typeof cloudJson !== "undefined" && cloudJson && cloudJson.data && cloudJson.data._ext) {
-              try {
-                const extRes = await fetch(`https://bytebin.lucko.me/${cloudJson.data._ext}`);
-                if (extRes.ok) {
-                  const extCatalog = await extRes.json();
-                  if (Array.isArray(extCatalog) && extCatalog.length > 0) {
-                    PRODUCTS.length = 0;
-                    extCatalog.forEach((item) => PRODUCTS.push(item));
-                    localStorage.setItem("aysem_full_catalog_v2", JSON.stringify(PRODUCTS));
-                    changed = true;
-                  }
-                }
-              } catch (extErr) {}
-            }
-            Object.entries(priceObj).forEach(([id, val]) => {
-              const prod = PRODUCTS.find((p) => p.id === id);
-              const numVal = Number(val);
-              if (prod && numVal > 0 && prod.price !== numVal) {
-                prod.price = numVal;
-                changed = true;
-              }
-            });
-            if (changed) {
-              renderProducts();
-              updateDrawerUI();
-            }
-            return;
-          }
-        }
-        const res = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${PRICE_CLOUD_KEY}/${PRICE_CLOUD_ITEM}?t=${Date.now()}`);
-        if (res.ok) {
-          const data = await res.text();
-          if (data && data.includes("u1-")) {
-            localStorage.setItem("aysem_fiyat_cache", data);
-            applyPackedPrices(data);
           }
         }
       } catch (err) {
-        console.warn("Fiyat verisi okunamadı:", err);
+        console.warn("Firebase ürün verisi okunamadı:", err);
       }
     }
 
@@ -2400,7 +2328,7 @@
       document.getElementById("prodOriginInput").value = "Elbistan Ev Yapımı";
       document.getElementById("prodNameInput").value = "";
       document.getElementById("prodPriceInput").value = "250";
-      document.getElementById("prodCategoryInput").value = "maras";
+      document.getElementById("prodCategoryInput").value = "baharat";
       const fileInp = document.getElementById("prodImageFileInput");
       if (fileInp) fileInp.value = "";
       currentFormImageData = "sitefoto/logo.jpg";
@@ -2509,40 +2437,14 @@
     }
 
     async function syncFullCatalogToCloud() {
-      try {
-        localStorage.setItem("aysem_full_catalog_v2", JSON.stringify(PRODUCTS));
-      } catch (storageErr) {
-        console.warn("Yerel depolama limiti doldu:", storageErr);
+      if (window.aysemFirebaseReady) {
+        await window.aysemFirebaseReady;
       }
-      const priceDataObj = {};
-      PRODUCTS.forEach((p) => { priceDataObj[p.id] = p.price; });
-
-      try {
-        const bbRes = await fetch("https://bytebin.lucko.me/post", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(PRODUCTS)
-        });
-        if (bbRes.ok) {
-          const bbJson = await bbRes.json();
-          if (bbJson && bbJson.key) {
-            priceDataObj._ext = bbJson.key;
-            localStorage.setItem("aysem_ext_key", bbJson.key);
-          }
-        }
-      } catch (err) {}
-
-      if (!priceDataObj._ext) {
-        const prevExt = localStorage.getItem("aysem_ext_key");
-        if (prevExt) priceDataObj._ext = prevExt;
+      if (!window.AysemFirebase || typeof window.AysemFirebase.saveAllProducts !== "function") {
+        throw new Error("Firebase bağlantısı hazır değil");
       }
-
-      const res = await fetch("https://api.restful-api.dev/objects/ff808181a09d98f701a1737207010802", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "aysemgida_fiyatlar", data: priceDataObj._ext ? { _ext: priceDataObj._ext, updated: Date.now() } : priceDataObj })
-      });
-      return res.ok;
+      await window.AysemFirebase.saveAllProducts(PRODUCTS);
+      return true;
     }
 
     async function saveProductFromForm() {
@@ -2552,7 +2454,7 @@
       const origin = document.getElementById("prodOriginInput").value.trim() || "Elbistan Yöresel";
       const name = document.getElementById("prodNameInput").value.trim();
       const price = Math.round(Number(document.getElementById("prodPriceInput").value)) || 100;
-      const category = document.getElementById("prodCategoryInput").value || "maras";
+      const category = document.getElementById("prodCategoryInput").value || "baharat";
       const statusEl = document.getElementById("formSaveStatus");
       const saveBtn = document.getElementById("saveProductFormBtn");
 
@@ -2564,6 +2466,7 @@
         return;
       }
 
+      let targetProd = null;
       if (editId) {
         const existing = PRODUCTS.find((p) => p.id === editId);
         if (existing) {
@@ -2574,10 +2477,15 @@
           existing.price = price;
           existing.category = category;
           existing.image = currentFormImageData;
+          targetProd = existing;
         }
       } else {
+        const minOrder = PRODUCTS.reduce((min, p, idx) => {
+          const ord = typeof p.order === "number" ? p.order : idx;
+          return Math.min(min, ord);
+        }, 0);
         const newId = "urun-" + Date.now();
-        PRODUCTS.unshift({
+        targetProd = {
           id: newId,
           name,
           category,
@@ -2585,8 +2493,10 @@
           price,
           badge,
           origin,
-          image: currentFormImageData
-        });
+          image: currentFormImageData,
+          order: minOrder - 1
+        };
+        PRODUCTS.unshift(targetProd);
       }
 
       renderProducts();
@@ -2594,20 +2504,24 @@
 
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.textContent = "Kaydediliyor...";
+        saveBtn.textContent = "Firebase'e Kaydediliyor...";
       }
 
       try {
-        await syncFullCatalogToCloud();
+        if (window.aysemFirebaseReady) {
+          await window.aysemFirebaseReady;
+        }
+        await window.AysemFirebase.saveProduct(targetProd);
         if (statusEl) {
-          statusEl.textContent = "✅ Ürün başarıyla kaydedildi ve vitrine eklendi!";
+          statusEl.textContent = "✅ Ürün Firebase veritabanına kaydedildi ve tüm cihazlarda yayına alındı!";
           statusEl.className = "text-xs font-bold text-brand-green bg-brand-greenLight p-2.5 rounded-xl text-center block";
         }
         setTimeout(() => switchAdminTab("list"), 900);
       } catch (err) {
+        console.error("Firebase kayıt hatası:", err);
         if (statusEl) {
-          statusEl.textContent = "✅ Ürün bu cihazda vitrine eklendi!";
-          statusEl.className = "text-xs font-bold text-brand-green bg-brand-greenLight p-2.5 rounded-xl text-center block";
+          statusEl.textContent = "❌ Firebase kayıt hatası: " + (err && err.message ? err.message : "Bağlantıyı kontrol edin");
+          statusEl.className = "text-xs font-bold text-red-700 bg-red-50 p-2.5 rounded-xl text-center block";
         }
       } finally {
         if (saveBtn) {
@@ -2629,8 +2543,14 @@
       renderProducts();
       updateDrawerUI();
       try {
-        await syncFullCatalogToCloud();
-      } catch (e) {}
+        if (window.aysemFirebaseReady) {
+          await window.aysemFirebaseReady;
+        }
+        await window.AysemFirebase.deleteProduct(prodId);
+      } catch (e) {
+        console.error("Firebase silme hatası:", e);
+        alert("Silme sırasında Firebase hatası oluştu: " + (e && e.message ? e.message : e));
+      }
     }
 
     function unusedOldAdminRender() {
@@ -2663,57 +2583,41 @@
       const saveBtn = document.getElementById("savePricesBtn");
       const statusEl = document.getElementById("savePricesStatus");
       const inputs = document.querySelectorAll("input[data-price-id]");
-      const packedParts = [];
+      const changedProducts = [];
 
       inputs.forEach((inp) => {
         const id = inp.getAttribute("data-price-id");
         const num = Math.round(Number(inp.value));
         const prod = PRODUCTS.find((p) => p.id === id);
-        if (prod && num > 0) {
+        if (prod && num > 0 && prod.price !== num) {
           prod.price = num;
+          changedProducts.push(prod);
         }
       });
 
-      PRODUCTS.forEach((prod) => {
-        const numId = prod.id.replace("urun-", "");
-        packedParts.push(`u${numId}-${prod.price}`);
-      });
-
-      const packedString = packedParts.join("_");
-      localStorage.setItem("aysem_fiyat_cache", packedString);
       renderProducts();
       updateDrawerUI();
 
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.textContent = "Kaydediliyor...";
+        saveBtn.textContent = "Firebase'e Kaydediliyor...";
       }
 
       try {
-        const priceDataObj = {};
-        PRODUCTS.forEach((p) => { priceDataObj[p.id] = p.price; });
-        const ok = await syncFullCatalogToCloud();
-        const res = { ok };
-        if (false) fetch("https://api.restful-api.dev/objects/ff808181a09d98f701a1737207010802", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: "aysemgida_fiyatlar", data: priceDataObj._ext ? { _ext: priceDataObj._ext, updated: Date.now() } : priceDataObj })
-        });
-        if (false) fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${PRICE_CLOUD_KEY}/${PRICE_CLOUD_ITEM}/${packedString}`, {
-          method: "POST"
-        });
-        if (res.ok) {
-          if (statusEl) {
-            statusEl.textContent = "✅ Tüm ürün fiyatları başarıyla güncellendi ve yayına alındı!";
-            statusEl.className = "text-xs sm:text-sm font-bold text-brand-green bg-brand-greenLight p-3 rounded-xl text-center block";
-          }
-        } else {
-          throw new Error("Sunucu yanıt vermedi");
+        if (window.aysemFirebaseReady) {
+          await window.aysemFirebaseReady;
+        }
+        const toSave = changedProducts.length > 0 ? changedProducts : PRODUCTS;
+        await window.AysemFirebase.saveAllProducts(toSave);
+        if (statusEl) {
+          statusEl.textContent = `✅ ${changedProducts.length > 0 ? changedProducts.length + " ürünün fiyatı" : "Tüm ürün fiyatları"} Firebase'de güncellendi ve anında yayına alındı!`;
+          statusEl.className = "text-xs sm:text-sm font-bold text-brand-green bg-brand-greenLight p-3 rounded-xl text-center block";
         }
       } catch (e) {
+        console.error("Firebase fiyat güncelleme hatası:", e);
         if (statusEl) {
-          statusEl.textContent = "⚠️ Fiyatlar bu cihazda güncellendi, internet bağlantınızı kontrol edip tekrar deneyin.";
-          statusEl.className = "text-xs sm:text-sm font-bold text-amber-800 bg-amber-100 p-3 rounded-xl text-center block";
+          statusEl.textContent = "❌ Firebase kayıt hatası: " + (e && e.message ? e.message : "İnternet bağlantınızı kontrol edin.");
+          statusEl.className = "text-xs sm:text-sm font-bold text-red-700 bg-red-50 p-3 rounded-xl text-center block";
         }
       } finally {
         if (saveBtn) {
@@ -2947,10 +2851,6 @@
                   <option value="kahvaltilik">🧀 KAHVALTILIK & SÜT ÜRÜNLERİ</option>
                   <option value="kahve">☕ KAHVE - ÇAY</option>
                   <option value="tavuk">🐓 KÖY TAVUĞU</option>
-                  <option value="maras">🌶️ Elbistan & Maraş Ev Lezzetleri</option>
-                  <option value="sut">🧀 Köy Sütü & Süt Ürünleri</option>
-                  <option value="kahvalti">🍯 Pekmez, Pestil & Tatlılar</option>
-                  <option value="tavuk">🐓 Gezen Köy Tavuğu</option>
                 </select>
               </div>
             </div>
@@ -3108,6 +3008,104 @@
   <script>
     document.addEventListener("DOMContentLoaded", () => {
     });
+  </script>
+  <!-- FIREBASE FIRESTORE MODULAR WEB SDK ENTEGRASYONU -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDocs,
+      setDoc,
+      deleteDoc,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDuCDP-lR7Tsnubb2rtijb2JauJk9KtrCo",
+      authDomain: "aysemgida-e6094.firebaseapp.com",
+      projectId: "aysemgida-e6094",
+      storageBucket: "aysemgida-e6094.firebasestorage.app",
+      messagingSenderId: "474055529165",
+      appId: "1:474055529165:web:ce2351e7c1743cb86ecf84"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.AysemFirebase = {
+      async fetchProducts() {
+        const snap = await getDocs(collection(db, "products"));
+        const list = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d && d.name) {
+            list.push({
+              id: d.id || docSnap.id,
+              name: d.name,
+              category: d.category || "baharat",
+              unit: d.unit || "1 Kg",
+              price: Number(d.price) || 0,
+              badge: d.badge || "Doğal Ürün",
+              origin: d.origin || "Elbistan Yöresel",
+              image: d.image || "sitefoto/logo.jpg",
+              order: typeof d.order === "number" ? d.order : 9999
+            });
+          }
+        });
+        list.sort((a, b) => a.order - b.order);
+        return list;
+      },
+
+      async saveProduct(prod) {
+        const ref = doc(db, "products", prod.id);
+        await setDoc(ref, {
+          id: prod.id,
+          name: prod.name,
+          category: prod.category || "baharat",
+          unit: prod.unit || "1 Kg",
+          price: Number(prod.price) || 0,
+          badge: prod.badge || "Doğal Ürün",
+          origin: prod.origin || "Elbistan Yöresel",
+          image: prod.image || "sitefoto/logo.jpg",
+          order: typeof prod.order === "number" ? prod.order : 0,
+          updatedAt: Date.now()
+        }, { merge: true });
+      },
+
+      async deleteProduct(prodId) {
+        await deleteDoc(doc(db, "products", prodId));
+      },
+
+      async saveAllProducts(productsArr) {
+        const chunkSize = 400;
+        for (let i = 0; i < productsArr.length; i += chunkSize) {
+          const chunk = productsArr.slice(i, i + chunkSize);
+          const batch = writeBatch(db);
+          chunk.forEach((prod, idx) => {
+            const ref = doc(db, "products", prod.id);
+            batch.set(ref, {
+              id: prod.id,
+              name: prod.name,
+              category: prod.category || "baharat",
+              unit: prod.unit || "1 Kg",
+              price: Number(prod.price) || 0,
+              badge: prod.badge || "Doğal Ürün",
+              origin: prod.origin || "Elbistan Yöresel",
+              image: prod.image || "sitefoto/logo.jpg",
+              order: typeof prod.order === "number" ? prod.order : (i + idx),
+              updatedAt: Date.now()
+            }, { merge: true });
+          });
+          await batch.commit();
+        }
+      }
+    };
+
+    if (typeof window._resolveAysemFirebase === "function") {
+      window._resolveAysemFirebase();
+    }
   </script>
 </body>
 </html>
