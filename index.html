@@ -47,15 +47,15 @@
         extend: {
           colors: {
             brand: {
-              green: '#2D5A27',
-              greenDark: '#1E3F1A',
-              greenLight: '#EAF2E8',
-              leaf: '#4A7C44',
-              wheat: '#D49A3D',
-              wheatLight: '#FDF6EA',
-              stone: '#FBFBFA',
-              whatsapp: '#25D366',
-              whatsappDark: '#1DA851'
+              green: '#14532D',
+              greenDark: '#0A361C',
+              greenLight: '#EAF5EE',
+              leaf: '#168A45',
+              wheat: '#C9932E',
+              wheatLight: '#FBF5E6',
+              stone: '#F9F8F4',
+              whatsapp: '#168A45',
+              whatsappDark: '#0F6B34'
             }
           },
           fontFamily: {
@@ -63,8 +63,8 @@
             serif: ['"Fraunces"', 'serif']
           },
           boxShadow: {
-            'card': '0 2px 12px -2px rgba(24, 39, 22, 0.06), 0 1px 4px -1px rgba(24, 39, 22, 0.04)',
-            'card-hover': '0 12px 24px -6px rgba(45, 90, 39, 0.12), 0 4px 10px -2px rgba(45, 90, 39, 0.06)',
+            'card': '0 4px 16px -4px rgba(20, 83, 45, 0.09), 0 1px 4px -1px rgba(20, 83, 45, 0.04)',
+            'card-hover': '0 16px 32px -8px rgba(20, 83, 45, 0.18), 0 6px 14px -4px rgba(22, 138, 69, 0.14)',
             'bottom-bar': '0 -4px 20px rgba(0, 0, 0, 0.08)'
           }
         }
@@ -87,19 +87,46 @@
       scrollbar-width: none;
     }
 
-    /* Kayan duyuru bandı animasyonu */
+    /* Kayan duyuru bandı animasyonu (GPU hızlandırmalı, cam gibi net & pürüzsüz) */
     @keyframes marquee {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .marquee-mask {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
     }
     .animate-marquee {
       display: flex;
       width: max-content;
-      animation: marquee 22s linear infinite;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-font-smoothing: antialiased;
+      animation: marquee 34s linear infinite;
     }
     .animate-marquee:hover {
       animation-play-state: paused;
     }
+
+    /* Sabit Header Alt Başlığı (AYŞEM GIDA altında yumuşak geçişli, kaydırınca sabit kalır) */
+    @keyframes announceFade {
+      0%, 4% { opacity: 0; transform: translateY(3px); }
+      10%, 29% { opacity: 1; transform: translateY(0); }
+      33.33%, 100% { opacity: 0; transform: translateY(-3px); }
+    }
+    .announce-subtitle {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      opacity: 0;
+      white-space: nowrap;
+      animation: announceFade 10.5s ease-in-out infinite;
+    }
+    .announce-subtitle:nth-child(1) { animation-delay: 0s; }
+    .announce-subtitle:nth-child(2) { animation-delay: 3.5s; }
+    .announce-subtitle:nth-child(3) { animation-delay: 7s; }
 
     /* Ters yöne kayan duyuru bandı animasyonu */
     @keyframes marqueeReverse {
@@ -118,14 +145,14 @@
         transform: scale(1);
       }
       50% {
-        transform: scale(1.14);
+        transform: scale(1.04);
       }
     }
     .animate-attention {
-      animation: attentionPulse 1.8s ease-in-out infinite;
+      animation: attentionPulse 3s ease-in-out infinite;
     }
     .animate-attention-delayed {
-      animation: attentionPulse 1.8s ease-in-out 0.9s infinite;
+      animation: attentionPulse 3s ease-in-out 1.5s infinite;
     }
 
     /* Ürün kartı görsel zoom geçişi */
@@ -135,6 +162,9 @@
     .product-card:hover .product-img {
       transform: scale(1.05);
     }
+
+    .product-card { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease; }
+    .product-card:hover { transform: translateY(-4px); border-color: rgba(22, 138, 69, 0.65); }
   </style>
 
   <!-- Schema.org LocalBusiness, GroceryStore, Product ItemList & FAQPage Yapısal Veri Bloğu (Elbistan / Kahramanmaraş) -->
@@ -372,23 +402,62 @@
 
 <body class="bg-brand-stone text-stone-800 font-sans antialiased selection:bg-brand-green selection:text-white">
 
-  <!-- ÜST DUYURU BANDI (Çok Dikkat Çekici Güven & Lojistik Kayan Bandı) -->
-  <div class="bg-gradient-to-r from-brand-greenDark via-brand-green to-brand-greenDark text-white text-xs sm:text-sm py-2.5 overflow-hidden border-b-2 border-brand-wheat shadow-sm">
-    <div class="animate-marquee flex items-center space-x-8">
-      <span class="flex items-center gap-2 font-extrabold tracking-wide"><span class="px-1.5 py-0.5 rounded bg-brand-wheat text-stone-900 text-[10px] uppercase">HIZLI</span> Elbistan İçi Aynı Gün Kapınıza Teslimat!</span>
-      <span class="flex items-center gap-2 font-extrabold tracking-wide"><span class="px-1.5 py-0.5 rounded bg-brand-whatsapp text-white text-[10px] uppercase">%100 DOĞAL</span> Katkısız, Ev Yapımı Gerçek Köy Ürünleri</span>
-      <span class="flex items-center gap-2 font-extrabold tracking-wide"><span class="px-1.5 py-0.5 rounded bg-brand-wheat text-stone-900 text-[10px] uppercase">81 İLE KARGO</span> Şehir Dışına Özel Vakumlu & Buz Akülü Kargo</span>
-      <span class="flex items-center gap-2 font-extrabold tracking-wide"><span class="px-1.5 py-0.5 rounded bg-brand-whatsapp text-white text-[10px] uppercase">KOLAY SİPARİŞ</span> Online Ödeme Yok! WhatsApp'tan Tek Tıkla Sipariş Verin</span>
-      <!-- Tekrar (Sonsuz kayma için) -->
-      <span class="flex items-center gap-2 font-extrabold tracking-wide"><span class="px-1.5 py-0.5 rounded bg-brand-wheat text-stone-900 text-[10px] uppercase">HIZLI</span> Elbistan İçi Aynı Gün Kapınıza Teslimat!</span>
-      <span class="flex items-center gap-2 font-extrabold tracking-wide"><span class="px-1.5 py-0.5 rounded bg-brand-whatsapp text-white text-[10px] uppercase">%100 DOĞAL</span> Katkısız, Ev Yapımı Gerçek Köy Ürünleri</span>
-      <span class="flex items-center gap-2 font-extrabold tracking-wide"><span class="px-1.5 py-0.5 rounded bg-brand-wheat text-stone-900 text-[10px] uppercase">81 İLE KARGO</span> Şehir Dışına Özel Vakumlu & Buz Akülü Kargo</span>
-      <span class="flex items-center gap-2 font-extrabold tracking-wide"><span class="px-1.5 py-0.5 rounded bg-brand-whatsapp text-white text-[10px] uppercase">KOLAY SİPARİŞ</span> Online Ödeme Yok! WhatsApp'tan Tek Tıkla Sipariş Verin</span>
+  <!-- ÜST DUYURU BANDI (Modern, Şekilli & Akıcı Gurme Kayan Şerit) -->
+  <div class="bg-gradient-to-r from-[#082B16] via-[#14532D] to-[#082B16] text-[#F7FBF8] py-2 overflow-hidden border-b border-brand-wheat/55 shadow-xs">
+    <div class="marquee-mask overflow-hidden">
+      <div class="animate-marquee flex items-center text-[11px] sm:text-xs tracking-wide">
+        <div class="flex items-center gap-7 sm:gap-10 pr-7 sm:pr-10">
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-brand-wheat/20 border border-brand-wheat/70 text-[#F7D98C] text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider">✦ Hızlı Teslimat</span>
+            <span>Elbistan İçi <em class="font-serif italic text-[#F7D98C] font-bold not-italic sm:italic">Aynı Gün</em> Kapınıza Teslimat</span>
+          </span>
+          <span class="text-brand-wheat/70 text-[10px]">❖</span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-[#168A45]/40 border border-[#6EE7B7]/40 text-[#D1FAE5] text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider">🌿 %100 Doğal</span>
+            <span>Katkısız, Ev Yapımı <em class="font-serif italic text-[#F7D98C] font-bold">Gerçek Köy Ürünleri</em></span>
+          </span>
+          <span class="text-brand-wheat/70 text-[10px]">❖</span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-brand-wheat/20 border border-brand-wheat/70 text-[#F7D98C] text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider">📦 81 İle Kargo</span>
+            <span>Türkiye'nin Her Yerine <em class="font-serif italic text-[#F7D98C] font-bold">Özenli &amp; Hızlı Gönderim</em></span>
+          </span>
+          <span class="text-brand-wheat/70 text-[10px]">❖</span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-[#168A45]/40 border border-[#6EE7B7]/40 text-[#D1FAE5] text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider">💬 Kolay Sipariş</span>
+            <span><em class="font-serif italic text-[#F7D98C] font-bold">WhatsApp'tan</em> Tek Tıkla Hızlı Sipariş</span>
+          </span>
+          <span class="text-brand-wheat/70 text-[10px]">❖</span>
+        </div>
+        <!-- Sonsuz pürüzsüz döngü tekrarı -->
+        <div class="flex items-center gap-7 sm:gap-10 pr-7 sm:pr-10" aria-hidden="true">
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-brand-wheat/20 border border-brand-wheat/70 text-[#F7D98C] text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider">✦ Hızlı Teslimat</span>
+            <span>Elbistan İçi <em class="font-serif italic text-[#F7D98C] font-bold not-italic sm:italic">Aynı Gün</em> Kapınıza Teslimat</span>
+          </span>
+          <span class="text-brand-wheat/70 text-[10px]">❖</span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-[#168A45]/40 border border-[#6EE7B7]/40 text-[#D1FAE5] text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider">🌿 %100 Doğal</span>
+            <span>Katkısız, Ev Yapımı <em class="font-serif italic text-[#F7D98C] font-bold">Gerçek Köy Ürünleri</em></span>
+          </span>
+          <span class="text-brand-wheat/70 text-[10px]">❖</span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-brand-wheat/20 border border-brand-wheat/70 text-[#F7D98C] text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider">📦 81 İle Kargo</span>
+            <span>Türkiye'nin Her Yerine <em class="font-serif italic text-[#F7D98C] font-bold">Özenli &amp; Hızlı Gönderim</em></span>
+          </span>
+          <span class="text-brand-wheat/70 text-[10px]">❖</span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-[#168A45]/40 border border-[#6EE7B7]/40 text-[#D1FAE5] text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider">💬 Kolay Sipariş</span>
+            <span><em class="font-serif italic text-[#F7D98C] font-bold">WhatsApp'tan</em> Tek Tıkla Hızlı Sipariş</span>
+          </span>
+          <span class="text-brand-wheat/70 text-[10px]">❖</span>
+        </div>
+      </div>
     </div>
+  </div>
   </div>
 
   <!-- HEADER / ÜST MENÜ (Aşağı kaydırılırken üstte sabit kalan alan + Hızlı Sayfa Navigasyon Sekmeleri) -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-xs transition-all">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#B7DEC5]/55 shadow-2xs transition-all">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between py-2 sm:py-0 sm:h-20 gap-1.5 sm:gap-3">
         
@@ -403,7 +472,11 @@
           </div>
           <div>
             <span class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-brand-green block leading-none truncate"><span class="text-xl sm:text-3xl">A</span>YŞEM GIDA</span>
-            <span class="text-[9px] sm:text-xs font-bold tracking-normal sm:tracking-wider uppercase text-stone-500 block mt-0.5 truncate">Elbistan Yöresel Ürünler</span>
+            <div class="relative h-3.5 sm:h-4 w-44 sm:w-64 mt-0.5 overflow-hidden text-[9.5px] sm:text-[11px] font-bold tracking-wide text-[#168A45]">
+              <span class="announce-subtitle gap-1"><span class="text-brand-wheat">✦</span><span class="truncate">Elbistan İçi Aynı Gün Teslimat</span></span>
+              <span class="announce-subtitle gap-1"><span class="text-brand-wheat">✦</span><span class="truncate">%100 Katkısız Doğal Köy Ürünleri</span></span>
+              <span class="announce-subtitle gap-1"><span class="text-brand-wheat">✦</span><span class="truncate">Türkiye'nin 81 İline Özenli Kargo</span></span>
+            </div>
           </div>
         </a>
 
@@ -414,7 +487,7 @@
               type="text" 
               id="desktopSearchInput"
               placeholder="Köy peyniri, gezen tavuk, ev salçası, tarhana ara..." 
-              class="w-full pl-10 pr-4 py-2.5 bg-stone-100/90 border border-stone-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green focus:bg-white transition-all"
+              class="w-full pl-10 pr-4 py-2.5 bg-[#EAF5EE]/65 border border-[#B7DEC5]/70 rounded-full text-sm text-[#14532D] placeholder-[#14532D]/50 focus:outline-none focus:ring-2 focus:ring-[#168A45]/30 focus:border-[#168A45] focus:bg-white transition-all"
             />
             <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -427,10 +500,10 @@
           <!-- Sepetim Butonu (Drawer Tetikleyici) -->
           <button 
             onclick="toggleOrderDrawer(true)"
-            class="relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-full bg-brand-wheatLight border border-brand-wheat/40 text-stone-800 hover:bg-brand-wheat/20 transition-colors text-xs sm:text-sm font-semibold shrink-0"
+            class="relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-full bg-[#EAF5EE] border border-[#168A45]/35 text-[#14532D] hover:bg-[#D5EEDD] shadow-2xs transition-colors text-xs sm:text-sm font-semibold shrink-0"
             aria-label="Sepetimi Aç"
           >
-            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-brand-wheat" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#168A45]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
             <span>Sepetim</span>
@@ -498,7 +571,7 @@
             type="text" 
             id="mobileSearchInput"
             placeholder="Köy peyniri, gezen tavuk, salça, tarhana ara..." 
-            class="w-full pl-9 pr-4 py-2 bg-stone-100 border border-stone-200/90 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:bg-white"
+            class="w-full pl-9 pr-4 py-2 bg-[#EAF5EE]/65 border border-[#B7DEC5]/70 rounded-xl text-xs sm:text-sm text-[#14532D] placeholder-[#14532D]/50 focus:outline-none focus:ring-2 focus:ring-[#168A45]/30 focus:border-[#168A45] focus:bg-white"
           />
           <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -509,17 +582,17 @@
       <!-- YUKARIDA SABİT KALAN HIZLI MENÜ SEKMELERİ (Tüm Ürünler, Müşteri Yorumları, İletişim & Konum) -->
       <nav aria-label="Sayfa İçi Hızlı Menü" class="border-t border-stone-200/70 py-2 overflow-x-auto no-scrollbar">
         <div class="grid grid-cols-3 sm:flex sm:items-center gap-1.5 sm:gap-2">
-          <a href="#urunler" onclick="filterCategory('all')" class="inline-flex items-center justify-center gap-1 px-1.5 sm:px-4 py-2 rounded-full text-[10.5px] sm:text-sm font-bold bg-brand-green text-white shadow-sm hover:bg-brand-greenDark active:scale-95 transition-all whitespace-nowrap">
+          <a href="#urunler" onclick="filterCategory('all')" class="inline-flex items-center justify-center gap-1.5 px-2 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10.5px] sm:text-xs font-bold tracking-wide bg-[#EAF5EE]/60 text-[#14532D] border border-[#B7DEC5]/70 hover:bg-[#14532D] hover:text-white hover:border-[#14532D] shadow-2xs active:scale-95 transition-all whitespace-nowrap">
             <span>🧺</span>
-            <span class="truncate">Tüm Ürünler</span>
+            <span class="sm:hidden">Ürünler</span><span class="hidden sm:inline">Tüm Ürünler</span>
           </a>
-          <a href="#yorumlar" class="inline-flex items-center justify-center gap-1 px-1.5 sm:px-4 py-2 rounded-full text-[10.5px] sm:text-sm font-bold bg-brand-green text-white shadow-sm hover:bg-brand-greenDark active:scale-95 transition-all whitespace-nowrap">
+          <a href="#yorumlar" class="inline-flex items-center justify-center gap-1.5 px-2 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10.5px] sm:text-xs font-bold tracking-wide bg-[#EAF5EE]/60 text-[#14532D] border border-[#B7DEC5]/70 hover:bg-[#14532D] hover:text-white hover:border-[#14532D] shadow-2xs active:scale-95 transition-all whitespace-nowrap">
             <span>⭐</span>
-            <span class="truncate">Müşteri Yorumları</span>
+            <span class="sm:hidden">Yorumlar</span><span class="hidden sm:inline">Müşteri Yorumları</span>
           </a>
-          <a href="#iletisim" class="inline-flex items-center justify-center gap-1 px-1.5 sm:px-4 py-2 rounded-full text-[10.5px] sm:text-sm font-bold bg-brand-green text-white shadow-sm hover:bg-brand-greenDark active:scale-95 transition-all whitespace-nowrap">
+          <a href="#iletisim" class="inline-flex items-center justify-center gap-1.5 px-2 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10.5px] sm:text-xs font-bold tracking-wide bg-[#EAF5EE]/60 text-[#14532D] border border-[#B7DEC5]/70 hover:bg-[#14532D] hover:text-white hover:border-[#14532D] shadow-2xs active:scale-95 transition-all whitespace-nowrap">
             <span>📍</span>
-            <span class="truncate">İletişim & Konum</span>
+            <span class="sm:hidden">Konum</span><span class="hidden sm:inline">İletişim & Konum</span>
           </a>
         </div>
       </nav>
@@ -532,20 +605,20 @@
       <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between gap-2 mb-2 px-1">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-red-600 text-white shadow-xs">🔥 FIRSAT</span>
+            <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#9B1C1C] to-[#B91C1C] text-white border border-brand-wheat/60 shadow-xs">✦ ÖZEL FIRSAT</span>
             <h2 class="font-serif text-sm sm:text-lg font-bold text-stone-900 truncate">Haftanın İndirimli Ürünleri</h2>
           </div>
-          <span id="promoSlideCounter" class="shrink-0 whitespace-nowrap text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-stone-200/80 text-stone-700">1 / 4</span>
+          <span id="promoSlideCounter" class="shrink-0 whitespace-nowrap text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF5EE] text-[#14532D] border border-[#B7DEC5]/70">1 / 4</span>
         </div>
 
-        <div id="promoSliderContainer" class="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border-2 border-red-500/30 bg-stone-900 select-none">
+        <div id="promoSliderContainer" class="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-brand-wheat/50 bg-brand-greenDark select-none">
           <!-- Slayt Rayı -->
           <div id="promoSliderTrack" class="flex transition-transform duration-700 ease-out will-change-transform">
             <!-- 1. Slayt: Doğal Sızma Zeytinyağı 18 Lt -->
             <div class="w-full shrink-0 relative aspect-[16/9] cursor-pointer group" onclick="openGramSelector('urun-zeytinyagi18lt')">
               <img src="sitefoto/kampanya-zeytinyagi.jpg" alt="Doğal Sızma Zeytinyağı 18 Litre İndirim - 3000 TL" fetchpriority="high" class="w-full h-full object-cover" />
               <div class="absolute bottom-2.5 right-2.5 sm:bottom-5 sm:right-5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-brand-whatsapp hover:bg-brand-whatsappDark text-white font-extrabold text-[11px] sm:text-sm shadow-lg border-2 border-white/80 group-hover:scale-105 transition-transform">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-[#14532D]/95 hover:bg-[#168A45] text-white font-bold text-[11px] sm:text-sm shadow-xl border border-brand-wheat/80 backdrop-blur-xs group-hover:scale-105 transition-transform">
                   🛒 Hemen Sepete Ekle
                 </span>
               </div>
@@ -555,7 +628,7 @@
             <div class="w-full shrink-0 relative aspect-[16/9] cursor-pointer group" onclick="openGramSelector('urun-2')">
               <img src="sitefoto/kampanya-salca.jpg" alt="Ev Yapımı Domates Salçası İndirim - 150 TL" loading="eager" class="w-full h-full object-cover" />
               <div class="absolute bottom-2.5 right-2.5 sm:bottom-5 sm:right-5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-brand-whatsapp hover:bg-brand-whatsappDark text-white font-extrabold text-[11px] sm:text-sm shadow-lg border-2 border-white/80 group-hover:scale-105 transition-transform">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-[#14532D]/95 hover:bg-[#168A45] text-white font-bold text-[11px] sm:text-sm shadow-xl border border-brand-wheat/80 backdrop-blur-xs group-hover:scale-105 transition-transform">
                   🛒 Hemen Sepete Ekle
                 </span>
               </div>
@@ -565,7 +638,7 @@
             <div class="w-full shrink-0 relative aspect-[16/9] cursor-pointer group" onclick="openGramSelector('urun-nareksisi')">
               <img src="sitefoto/kampanya-nareksisi.jpg" alt="Doğal Nar Ekşisi 1 Litre İndirim - 150 TL" loading="eager" class="w-full h-full object-cover" />
               <div class="absolute bottom-2.5 right-2.5 sm:bottom-5 sm:right-5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-brand-whatsapp hover:bg-brand-whatsappDark text-white font-extrabold text-[11px] sm:text-sm shadow-lg border-2 border-white/80 group-hover:scale-105 transition-transform">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-[#14532D]/95 hover:bg-[#168A45] text-white font-bold text-[11px] sm:text-sm shadow-xl border border-brand-wheat/80 backdrop-blur-xs group-hover:scale-105 transition-transform">
                   🛒 Hemen Sepete Ekle
                 </span>
               </div>
@@ -575,7 +648,7 @@
             <div class="w-full shrink-0 relative aspect-[16/9] cursor-pointer group" onclick="openGramSelector('urun-1793214879995')">
               <img src="sitefoto/kampanya-karadut.jpg" alt="Karadut Özü 1 Litre İndirim - 150 TL" loading="eager" class="w-full h-full object-cover" />
               <div class="absolute bottom-2.5 right-2.5 sm:bottom-5 sm:right-5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-brand-whatsapp hover:bg-brand-whatsappDark text-white font-extrabold text-[11px] sm:text-sm shadow-lg border-2 border-white/80 group-hover:scale-105 transition-transform">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-full bg-[#14532D]/95 hover:bg-[#168A45] text-white font-bold text-[11px] sm:text-sm shadow-xl border border-brand-wheat/80 backdrop-blur-xs group-hover:scale-105 transition-transform">
                   🛒 Hemen Sepete Ekle
                 </span>
               </div>
@@ -611,7 +684,7 @@
             class="absolute inset-0 w-full h-full object-cover scale-105"
           />
           <!-- Koyu Yeşil / Siyah Kontrast Katmanı (Yazıların Çok Net ve Çarpıcı Okunması İçin) -->
-          <div class="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-brand-greenDark/80 to-stone-950/50"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-[#0A361C]/90 via-[#14532D]/80 to-[#14532D]/60"></div>
 
           <!-- Vitrin İçeriği (Az Yazı, Güçlü Slogan) -->
           <div class="relative z-10 p-5 sm:p-10 lg:p-12 max-w-2xl space-y-3 sm:space-y-4">
@@ -655,35 +728,64 @@
       </div>
     </section>
 
-    <!-- 2. YATAY KATEGORİ FİLTRELERİ (Sayfa ile birlikte normal kayar, üstte sabit kalıp ekranı daraltmaz) -->
-    <section id="urunler" class="bg-brand-stone border-b border-stone-200/80 py-3 sm:py-4 scroll-mt-44">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between mb-2 px-1">
-          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-brand-green">Ürün Kategorisi Seçin:</span>
-          <span class="text-[11px] text-stone-400 sm:hidden">Sağa kaydırın →</span>
+    <!-- 1.5 ZARİF GÜVEN ŞERİDİ (4'lü İnce Gurme Band) -->
+    <section aria-label="Ayşem Gıda Güven İlkeleri" class="bg-brand-stone pt-3 pb-1 sm:pt-4 sm:pb-1">
+      <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3 bg-white rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-[#168A45]/20 shadow-card">
+            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EAF5EE] border border-[#168A45]/20 flex items-center justify-center text-base sm:text-lg shrink-0">🌿</span>
+            <div class="min-w-0">
+              <p class="font-extrabold text-[11.5px] sm:text-xs text-[#14532D] leading-tight truncate">%100 Katkısız</p>
+              <p class="text-[10px] sm:text-[11px] text-[#168A45] font-medium truncate">Gerçek Köy Üretimi</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 sm:gap-3 bg-white rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-[#168A45]/20 shadow-card">
+            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EAF5EE] border border-[#168A45]/20 flex items-center justify-center text-base sm:text-lg shrink-0">🛵</span>
+            <div class="min-w-0">
+              <p class="font-extrabold text-[11.5px] sm:text-xs text-[#14532D] leading-tight truncate">Aynı Gün Teslimat</p>
+              <p class="text-[10px] sm:text-[11px] text-[#168A45] font-medium truncate">Elbistan İçi Kapıda</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 sm:gap-3 bg-white rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-[#168A45]/20 shadow-card">
+            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EAF5EE] border border-[#168A45]/20 flex items-center justify-center text-base sm:text-lg shrink-0">❄️</span>
+            <div class="min-w-0">
+              <p class="font-extrabold text-[11.5px] sm:text-xs text-[#14532D] leading-tight truncate">81 İle Kargo</p>
+              <p class="text-[10px] sm:text-[11px] text-[#168A45] font-medium truncate">Özenli & Hızlı Gönderim</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 sm:gap-3 bg-white rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-[#168A45]/20 shadow-card">
+            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FBF5E6] border border-brand-wheat/45 flex items-center justify-center text-base sm:text-lg shrink-0">💬</span>
+            <div class="min-w-0">
+              <p class="font-extrabold text-[11.5px] sm:text-xs text-[#14532D] leading-tight truncate">WhatsApp Sipariş</p>
+              <p class="text-[10px] sm:text-[11px] text-[#168A45] font-medium truncate">Hızlı & Güvenli İletişim</p>
+            </div>
+          </div>
         </div>
-        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <!-- JS ile dinamik render edilir, ilk yükleme için varsayılan butonlar -->
-          <button onclick="filterCategory('all')" data-cat="all" class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-brand-green text-white shadow-sm">
-            <span>🧺</span>
-            <span>Tüm Ürünler</span>
-          </button>
-          <button onclick="filterCategory('maras')" data-cat="maras" class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-stone-700 border border-stone-200 hover:border-brand-green">
-            <span>🌶️</span>
-            <span>Elbistan & Maraş Ev Lezzetleri</span>
-          </button>
-          <button onclick="filterCategory('kahvalti')" data-cat="kahvalti" class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-stone-700 border border-stone-200 hover:border-brand-green">
-            <span>🍯</span>
-            <span>Pekmez, Pestil & Tatlılar</span>
-          </button>
-          <button onclick="filterCategory('sut')" data-cat="sut" class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-stone-700 border border-stone-200 hover:border-brand-green">
-            <span>🧀</span>
-            <span>Köy Sütü & Süt Ürünleri</span>
-          </button>
-          <button onclick="filterCategory('tavuk')" data-cat="tavuk" class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-stone-700 border border-stone-200 hover:border-brand-green">
-            <span>🐓</span>
-            <span>Gezen Köy Tavuğu</span>
-          </button>
+      </div>
+    </section>
+
+    <!-- 2. YATAY KATEGORİ FİLTRELERİ (ColorHunt Botanik Gurme Tasarım) -->
+    <section id="urunler" class="bg-brand-stone pt-3 pb-2 sm:pt-5 sm:pb-3 scroll-mt-44">
+      <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-[#168A45]/25 shadow-card p-3 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#168A45] shrink-0"></span>
+              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#14532D] truncate">Kategoriler</span>
+              <span class="hidden sm:inline-block text-xs text-[#168A45] font-medium border-l border-[#B7DEC5]/70 pl-2.5">Yöresel lezzetleri kategoriye göre keşfedin</span>
+            </div>
+            <button type="button" onclick="toggleCategoryDrawer(true)" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-[#EAF5EE] text-[#14532D] hover:bg-[#14532D] hover:text-white border border-[#B7DEC5]/70 transition-all">
+              <span>☰</span>
+              <span>Tüm Liste</span>
+            </button>
+          </div>
+          <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5">
+            <!-- JS ile dinamik render edilir -->
+            <button onclick="filterCategory('all')" data-cat="all" class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-[#14532D] text-white border border-[#14532D] shadow-sm">
+              <span>🧺</span>
+              <span>Tüm Ürünler</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -695,14 +797,14 @@
         <!-- Başlık & Ürün Sayısı Bilgisi -->
         <div class="flex items-center justify-between mb-4 px-1">
           <div>
-            <h2 id="activeCategoryTitle" class="font-serif text-lg sm:text-2xl font-bold text-stone-900">
+            <h2 id="activeCategoryTitle" class="font-serif text-lg sm:text-2xl font-bold text-[#14532D]">
               Günün En Taze Köy Ürünleri
             </h2>
             <p class="text-[11px] sm:text-xs text-stone-500 mt-0.5">
               İster tek ürün için doğrudan WhatsApp'tan yazın, ister <strong>"+ Sepete Ekle"</strong> ile toplu sipariş verin.
             </p>
           </div>
-          <span id="productCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-greenLight text-brand-green shrink-0">
+          <span id="productCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#EAF5EE] text-[#14532D] border border-[#B7DEC5]/80 shrink-0">
             18 Ürün
           </span>
         </div>
@@ -1298,7 +1400,7 @@
 
     <!-- Telefon Arama İkon Butonu (Büyüyüp Küçülen & Halka Efektli) -->
     <div class="relative flex items-center justify-center">
-      <span class="absolute inline-flex h-3/4 w-3/4 rounded-full bg-brand-wheat opacity-60 animate-ping"></span>
+      <span class="hidden"></span>
       <button 
         onclick="openContactChooser('call')"
         class="animate-attention-delayed relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand-green hover:bg-brand-greenDark text-white flex flex-col items-center justify-center shadow-[0_8px_25px_rgba(45,90,39,0.55)] border-2 border-brand-wheat transition-all"
@@ -1314,7 +1416,7 @@
 
     <!-- WhatsApp İkon Butonu (Büyüyüp Küçülen & Yeşil Parlama Efektli) -->
     <div class="relative flex items-center justify-center">
-      <span class="absolute inline-flex h-3/4 w-3/4 rounded-full bg-brand-whatsapp opacity-75 animate-ping"></span>
+      <span class="hidden"></span>
       <button 
         onclick="openContactChooser('whatsapp')"
         class="animate-attention relative w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-brand-whatsapp hover:bg-brand-whatsappDark text-white flex flex-col items-center justify-center shadow-[0_10px_30px_rgba(37,211,102,0.65)] border-2 border-white transition-all"
@@ -1453,26 +1555,26 @@
       { id: "urun-zencefilkoku", name: "Zencefil Kökü", category: "baharat", unit: "100gr", price: 40, badge: "AKTAR", origin: "%100 Doğal", image: "sitefoto/zencefilkoku.jpg" },
       { id: "urun-zerdecalkoku", name: "Zerdeçal Kökü", category: "baharat", unit: "100gr", price: 40, badge: "AKTAR", origin: "%100 Doğal", image: "sitefoto/zerdecalkoku.jpg" },
       { id: "urun-tanekarabiber", name: "Tane Karabiber", category: "baharat", unit: "100gr", price: 75, badge: "BAHARAT", origin: "%100 Doğal", image: "sitefoto/tanekarabiber.jpg" },
-      { id: "urun-hindistancevizi", name: "Hindistan Cevizi", category: "baharat", unit: "100gr", price: 60, badge: "BAHARAT", origin: "%100 Doğal", image: "sitefoto/hindistancevizi.jpg" },
-      { id: "urun-kurukusburnu", name: "Kuru Kuşburnu", category: "baharat", unit: "100gr", price: 30, badge: "AKTAR", origin: "%100 Doğal", image: "sitefoto/kurukusburnu.jpg" },
-      { id: "urun-yenibahar", name: "Yenibahar", category: "baharat", unit: "100gr", price: 50, badge: "BAHARAT", origin: "%100 Doğal", image: "sitefoto/yenibahar.jpg" },
+      { id: "urun-hindistancevizi", name: "Hindistan Cevizi", category: "baharat", unit: "100gr", price: 60, badge: "BAHARAT", origin: "%100 Doğal", image: "sitefoto/hindistancevizi.jpg?v=2" },
+      { id: "urun-kurukusburnu", name: "Kuru Kuşburnu", category: "baharat", unit: "100gr", price: 30, badge: "AKTAR", origin: "%100 Doğal", image: "sitefoto/kurukusburnu.jpg?v=2" },
+      { id: "urun-yenibahar", name: "Yenibahar", category: "baharat", unit: "100gr", price: 50, badge: "BAHARAT", origin: "%100 Doğal", image: "sitefoto/yenibahar.jpg?v=2" },
       { id: "urun-kirmazeytin5kg", name: "Kırma Yeşil Zeytin (5 Kg Bidon)", category: "kahvaltilik", unit: "1 Adet (5 Kg Bidon)", price: 400, badge: "🔥 İNDİRİMDE", origin: "Doğal Köy Zeytini", image: "sitefoto/kirmazeytin5kg.jpg" },
       { id: "urun-yesilzeytin5kg", name: "Doğal Yeşil Zeytin (5 Kg Bidon)", category: "kahvaltilik", unit: "1 Adet (5 Kg Bidon)", price: 500, badge: "Yeni Mahsul", origin: "Doğal Köy Zeytini", image: "sitefoto/yesilzeytin5kg.jpg" },
       { id: "urun-elyapimitursu3kg", name: "El Yapımı Karışık Turşu (3 Kg)", category: "kahvaltilik", unit: "1 Adet (3 Kg Bidon)", price: 300, badge: "El Yapımı", origin: "Katkısız Ev Turşusu", image: "sitefoto/elyapimitursu3kg.jpg" },
       { id: "urun-elyapimitursu5kg", name: "El Yapımı Karışık Turşu (5 Kg)", category: "kahvaltilik", unit: "1 Adet (5 Kg Bidon)", price: 500, badge: "El Yapımı", origin: "Katkısız Ev Turşusu", image: "sitefoto/elyapimitursu5kg.jpg" },
       { id: "urun-domateskurusu", name: "Güneş Kurusu Domates Kurusu", category: "tarhana", unit: "1 Kg", price: 500, badge: "Güneş Kurusu", origin: "%100 Doğal", image: "sitefoto/domateskurusu.jpg" },
-      { id: "urun-antepfistigi", name: "Antep Fıstığı", category: "kuruyemis", unit: "1 Kg", price: 950, badge: "Taze Kuruyemiş", origin: "1. Kalite", image: "sitefoto/antepfistigi.jpg" },
-      { id: "urun-siirtfistigi", name: "Siirt Fıstığı", category: "kuruyemis", unit: "1 Kg", price: 930, badge: "Taze Kuruyemiş", origin: "İri Boy 1. Kalite", image: "sitefoto/siirtfistigi.jpg" },
-      { id: "urun-kaju180", name: "W-180 Kaju (İri Boy)", category: "kuruyemis", unit: "1 Kg", price: 700, badge: "Taze Kuruyemiş", origin: "Jumbo İri Boy", image: "sitefoto/kaju180.jpg" },
-      { id: "urun-kaju240", name: "W-240 Kaju", category: "kuruyemis", unit: "1 Kg", price: 650, badge: "Taze Kuruyemiş", origin: "1. Kalite Kavrulmuş", image: "sitefoto/kaju240.jpg" },
-      { id: "urun-cigfindik", name: "Çiğ Fındık İçi", category: "kuruyemis", unit: "1 Kg", price: 600, badge: "Yeni Mahsul", origin: "%100 Doğal", image: "sitefoto/cigfindik.jpg" },
-      { id: "urun-cevizici", name: "Doğal Ceviz İçi", category: "kuruyemis", unit: "1 Kg", price: 600, badge: "Yeni Mahsul", origin: "Kelebek Ceviz İçi", image: "sitefoto/cevizici.jpg" },
-      { id: "urun-kabakcekirdegiici", name: "Kabak Çekirdeği İçi", category: "kuruyemis", unit: "1 Kg", price: 500, badge: "Taze Kuruyemiş", origin: "%100 Doğal", image: "sitefoto/kabakcekirdegiici.jpg" },
+      { id: "urun-antepfistigi", name: "Antep Fıstığı", category: "kuruyemis", unit: "1 Kg", price: 950, badge: "Taze Kuruyemiş", origin: "1. Kalite", image: "sitefoto/antepfistigi.jpg?v=2" },
+      { id: "urun-siirtfistigi", name: "Siirt Fıstığı", category: "kuruyemis", unit: "1 Kg", price: 930, badge: "Taze Kuruyemiş", origin: "İri Boy 1. Kalite", image: "sitefoto/siirtfistigi.jpg?v=2" },
+      { id: "urun-kaju180", name: "W-180 Kaju (İri Boy)", category: "kuruyemis", unit: "1 Kg", price: 700, badge: "Taze Kuruyemiş", origin: "Jumbo İri Boy", image: "sitefoto/kaju180.jpg?v=2" },
+      { id: "urun-kaju240", name: "W-240 Kaju", category: "kuruyemis", unit: "1 Kg", price: 650, badge: "Taze Kuruyemiş", origin: "1. Kalite Kavrulmuş", image: "sitefoto/kaju240.jpg?v=2" },
+      { id: "urun-cigfindik", name: "Çiğ Fındık İçi", category: "kuruyemis", unit: "1 Kg", price: 600, badge: "Yeni Mahsul", origin: "%100 Doğal", image: "sitefoto/cigfindik.jpg?v=2" },
+      { id: "urun-cevizici", name: "Doğal Ceviz İçi", category: "kuruyemis", unit: "1 Kg", price: 600, badge: "Yeni Mahsul", origin: "Kelebek Ceviz İçi", image: "sitefoto/cevizici.jpg?v=2" },
+      { id: "urun-kabakcekirdegiici", name: "Kabak Çekirdeği İçi", category: "kuruyemis", unit: "1 Kg", price: 500, badge: "Taze Kuruyemiş", origin: "%100 Doğal", image: "sitefoto/kabakcekirdegiici.jpg?v=2" },
       { id: "urun-sarituzlukabak", name: "Nevşehir Sarı Kabak Çekirdeği (Tuzlu)", category: "kuruyemis", unit: "1 Kg", price: 450, badge: "Taze Kavrulmuş", origin: "Nevşehir Yöresel", image: "sitefoto/sarituzlukabak.jpg" },
-      { id: "urun-cigkabakcekirdegi", name: "Nevşehir Çiğ Kabak Çekirdeği", category: "kuruyemis", unit: "1 Kg", price: 450, badge: "Yeni Mahsul", origin: "Nevşehir Yöresel", image: "sitefoto/cigkabakcekirdegi.jpg" },
+      { id: "urun-cigkabakcekirdegi", name: "Nevşehir Çiğ Kabak Çekirdeği", category: "kuruyemis", unit: "1 Kg", price: 450, badge: "Yeni Mahsul", origin: "Nevşehir Yöresel", image: "sitefoto/cigkabakcekirdegi.jpg?v=2" },
       { id: "urun-beyazkabakcekirdegi", name: "Nevşehir Beyaz Kabak Çekirdeği", category: "kuruyemis", unit: "1 Kg", price: 450, badge: "Taze Kavrulmuş", origin: "Nevşehir Yöresel", image: "sitefoto/beyazkabakcekirdegi.jpg" },
-      { id: "urun-kabuklufindik", name: "Kabuklu Fındık", category: "kuruyemis", unit: "1 Kg", price: 400, badge: "Yeni Mahsul", origin: "%100 Doğal", image: "sitefoto/kabuklufindik.jpg" },
-      { id: "urun-tuzlukabuklufindik", name: "Tuzlu Kabuklu Fındık", category: "kuruyemis", unit: "1 Kg", price: 400, badge: "Taze Kavrulmuş", origin: "Çıtır Kavrulmuş", image: "sitefoto/tuzlukabuklufindik.jpg" },
+      { id: "urun-kabuklufindik", name: "Kabuklu Fındık", category: "kuruyemis", unit: "1 Kg", price: 400, badge: "Yeni Mahsul", origin: "%100 Doğal", image: "sitefoto/kabuklufindik.jpg?v=2" },
+      { id: "urun-tuzlukabuklufindik", name: "Tuzlu Kabuklu Fındık", category: "kuruyemis", unit: "1 Kg", price: 400, badge: "Taze Kavrulmuş", origin: "Çıtır Kavrulmuş", image: "sitefoto/tuzlukabuklufindik.jpg?v=2" },
       { id: "urun-sosluyerfistigi", name: "Soslu Yer Fıstığı", category: "kuruyemis", unit: "1 Kg", price: 400, badge: "Taze Kavrulmuş", origin: "Özel Baharatlı", image: "sitefoto/sosluyerfistigi.jpg" },
       { id: "urun-soslufistik", name: "Soslu Fıstık", category: "kuruyemis", unit: "1 Kg", price: 350, badge: "Taze Kavrulmuş", origin: "Çıtır Soslu", image: "sitefoto/soslufistik.jpg" },
       { id: "urun-tuzsuzyerfistigi", name: "Tuzsuz Yer Fıstığı", category: "kuruyemis", unit: "1 Kg", price: 300, badge: "Taze Kavrulmuş", origin: "%100 Doğal", image: "sitefoto/tuzsuzyerfistigi.jpg" },
@@ -1758,37 +1860,38 @@
           const safeUnit = product.unit.replace(/'/g, "\\'");
 
           return `
-            <article class="product-card bg-white rounded-2xl border border-stone-200/90 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between overflow-hidden">
+            <article class="product-card group bg-white rounded-2xl sm:rounded-3xl border border-[#168A45]/20 shadow-card hover:shadow-card-hover flex flex-col justify-between overflow-hidden">
               <!-- Üst Görsel & Rozet -->
               <div>
-                <div class="relative aspect-[4/3] bg-stone-100 overflow-hidden">
-                  <img 
-                    src="${product.image}" 
-                    alt="${product.name} - Ayşem Gıda Elbistan" 
-                    loading="${idx < 4 ? 'eager' : 'lazy'}" decoding="async" fetchpriority="${idx < 4 ? 'high' : 'auto'}"
-                    class="product-img w-full h-full object-cover"
-                  />
-                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold ${(product.badge || '').toUpperCase().includes('İNDİRİM') ? 'bg-red-600 animate-pulse' : 'bg-brand-green/95'} text-white backdrop-blur-xs shadow-xs">
-                    ${product.badge}
-                  </span>
-                  <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/95 text-stone-800 shadow-xs">
-                    ${product.unit}
-                  </span>
+                <div class="p-1.5 sm:p-2 pb-0">
+                  <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl bg-[#EAF5EE]/60 overflow-hidden">
+                    <img 
+                      src="${product.image}" 
+                      alt="${product.name} - Ayşem Gıda Elbistan" 
+                      loading="${idx < 4 ? 'eager' : 'lazy'}" decoding="async" fetchpriority="${idx < 4 ? 'high' : 'auto'}"
+                      class="product-img w-full h-full object-cover"
+                    />
+                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#14532D]/30 to-transparent"></div>
+                    <span class="absolute top-2 left-2 px-2 sm:px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[10.5px] font-extrabold tracking-wide ${(product.badge || '').toUpperCase().includes('İNDİRİM') ? 'bg-[#9B2C2C]/95 text-white border border-white/25' : 'bg-[#14532D]/90 text-[#EAF5EE] border border-[#B7DEC5]/40'} backdrop-blur-xs shadow-xs">
+                      ${product.badge}
+                    </span>
+                    <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-[#EAF5EE]/95 text-[#14532D] border border-[#B7DEC5]/70 backdrop-blur-xs shadow-xs">
+                      ${product.unit}
+                    </span>
+                  </div>
                 </div>
 
                 <!-- Ürün Bilgileri -->
-                <div class="p-2.5 sm:p-4">
-                  <span class="text-[10px] sm:text-[11px] font-semibold text-brand-leaf block truncate">
+                <div class="px-2.5 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5">
+                  <span class="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#168A45] block truncate">
                     ${product.origin}
                   </span>
-                  <h3 class="font-bold text-xs sm:text-base text-stone-900 mt-0.5 line-clamp-2 min-h-[2rem] sm:min-h-[2.75rem] leading-snug">
+                  <h3 class="font-serif font-bold text-[12.5px] sm:text-[15.5px] text-[#14532D] mt-0.5 line-clamp-2 min-h-[2.1rem] sm:min-h-[2.75rem] leading-snug">
                     ${product.name}
                   </h3>
-                  <div class="mt-2 flex items-baseline justify-between">
-                    <div>
-                      <span class="text-sm sm:text-lg font-extrabold text-brand-green">${product.price} ₺</span>
-                      <span class="text-[10px] sm:text-xs text-stone-400 font-medium">/ ${product.unit}</span>
-                    </div>
+                  <div class="mt-2 sm:mt-2.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#EAF5EE] to-[#F3FAF5] border border-[#168A45]/20 flex items-baseline justify-between gap-1">
+                    <span class="font-serif text-base sm:text-xl font-bold text-[#14532D] leading-none whitespace-nowrap shrink-0">${product.price} ₺</span>
+                    <span class="text-[10px] sm:text-[11px] text-[#168A45] font-semibold truncate">/ ${product.unit}</span>
                   </div>
                 </div>
               </div>
@@ -1798,12 +1901,12 @@
                 <!-- Doğrudan Ürün WhatsApp Butonu -->
                 <button 
                   onclick="orderSingleProductViaWhatsApp('${safeName}', '${safeUnit}')"
-                  class="w-full py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl bg-brand-whatsapp hover:bg-brand-whatsappDark active:scale-[0.99] text-white font-bold text-[10.5px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs transition-all"
+                  class="w-full py-2 sm:py-2.5 px-2 rounded-xl bg-gradient-to-r from-[#168A45] to-[#137A3D] hover:from-[#14532D] hover:to-[#0A361C] active:scale-[0.98] text-white font-bold text-[10.5px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 shadow-xs transition-all"
                 >
                   <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current shrink-0" viewBox="0 0 24 24">
                     <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
                   </svg>
-                  <span class="truncate">WhatsApp ile Sipariş Ver</span>
+                  <span class="sm:hidden whitespace-nowrap">WhatsApp Sipariş</span><span class="hidden sm:inline truncate">WhatsApp ile Sipariş Ver</span>
                 </button>
 
                 <!-- Toplu Liste İçin Ekleme Butonu -->
@@ -1811,17 +1914,17 @@
                   qtyInCart === 0
                     ? `<button 
                         onclick="openGramSelector('${product.id}')"
-                        class="w-full py-1.5 px-2 rounded-lg bg-brand-stone hover:bg-brand-greenLight text-stone-700 hover:text-brand-green border border-stone-200 font-semibold text-[11px] sm:text-xs transition-colors"
+                        class="w-full py-1.5 sm:py-2 px-2 rounded-xl bg-[#FBF5E6] hover:bg-[#14532D] text-[#14532D] hover:text-white border border-brand-wheat/60 hover:border-[#14532D] font-bold text-[11px] sm:text-xs transition-all"
                       >
                         + Sepete Ekle
                       </button>`
-                    : `<div class="flex items-center justify-between bg-brand-greenLight/80 border border-brand-green/30 rounded-lg px-2 py-1">
-                        <button onclick="removeCartItem('${product.id}')" class="px-2 py-0.5 rounded bg-white text-red-600 font-bold text-[11px] shadow-2xs" title="Sepetten Çıkar">✕</button>
-                        <span onclick="openGramSelector('${product.id}')" class="cursor-pointer text-[11px] sm:text-xs font-extrabold text-brand-greenDark truncate px-1">${typeof qtyInCart === 'object' ? qtyInCart.label + ' (' + qtyInCart.price + ' ₺)' : qtyInCart + ' Adet'}</span>
-                        <button onclick="openGramSelector('${product.id}')" class="px-2 py-0.5 rounded bg-brand-green text-white font-bold text-[10px] shadow-2xs">Değiştir</button>
+                    : `<div class="flex items-center justify-between bg-[#EAF5EE] border border-[#168A45]/50 rounded-xl px-2 py-1">
+                        <button onclick="removeCartItem('${product.id}')" class="px-2 py-0.5 rounded-lg bg-white text-red-600 font-bold text-[11px] shadow-2xs" title="Sepetten Çıkar">✕</button>
+                        <span onclick="openGramSelector('${product.id}')" class="cursor-pointer text-[11px] sm:text-xs font-extrabold text-[#14532D] truncate px-1">${typeof qtyInCart === 'object' ? qtyInCart.label + ' (' + qtyInCart.price + ' ₺)' : qtyInCart + ' Adet'}</span>
+                        <button onclick="openGramSelector('${product.id}')" class="px-2 py-0.5 rounded-lg bg-[#14532D] text-white font-bold text-[10px] shadow-2xs">Değiştir</button>
                       </div><div class="hidden">
-                        <span class="text-[11px] sm:text-xs font-bold text-brand-greenDark">${qtyInCart} Adet/Kg</span>
-                        <button onclick="updateOrderQuantity('${product.id}', 1)" class="w-6 h-6 rounded bg-brand-green text-white font-bold text-xs shadow-2xs">+</button>
+                        <span class="text-[11px] sm:text-xs font-bold text-[#14532D]">${qtyInCart} Adet/Kg</span>
+                        <button onclick="updateOrderQuantity('${product.id}', 1)" class="w-6 h-6 rounded bg-[#14532D] text-white font-bold text-xs shadow-2xs">+</button>
                       </div>`
                 }
               </div>
@@ -1842,12 +1945,15 @@
       // Pill aktiflik stillerini güncelle
       const pills = document.querySelectorAll(".cat-pill");
       pills.forEach((btn) => {
+        const badge = btn.querySelector(".cat-count-badge");
         if (btn.getAttribute("data-cat") === categoryKey) {
           btn.className =
-            "cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-brand-green text-white shadow-sm";
+            "cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-[#14532D] text-white border border-[#14532D] shadow-sm";
+          if (badge) badge.className = "cat-count-badge text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#168A45] text-white";
         } else {
           btn.className =
-            "cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-stone-700 border border-stone-200 hover:border-brand-green";
+            "cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all bg-[#EAF5EE]/70 text-[#14532D] border border-[#B7DEC5]/70 hover:bg-[#B7DEC5]/40 hover:border-[#168A45]";
+          if (badge) badge.className = "cat-count-badge text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white text-[#168A45] border border-[#B7DEC5]/60";
         }
       });
 
@@ -2037,7 +2143,7 @@
           if (!p.category || ["maras", "sut", "kahvalti"].includes(p.category)) {
             p.category = PERMANENT_PRODUCT_MAP[p.id].category;
           }
-          if (p.image && p.image.startsWith("data:image/")) {
+          if (p.image && (p.image.startsWith("data:image/") || PERMANENT_PRODUCT_MAP[p.id].image.startsWith(p.image + "?"))) {
             p.image = PERMANENT_PRODUCT_MAP[p.id].image;
           }
         } else {
@@ -2063,14 +2169,19 @@
               onclick="selectCategoryFromDrawer('${cat.key}')"
               class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl transition-all text-left border ${
                 isActive
-                  ? "bg-amber-50/90 border-amber-400 shadow-xs"
-                  : "bg-[#f8f8f8] hover:bg-amber-50/50 border-transparent hover:border-stone-200"
+                  ? "bg-[#14532D] border-[#14532D] shadow-sm"
+                  : "bg-[#EAF5EE]/65 hover:bg-[#B7DEC5]/35 border-[#B7DEC5]/50 hover:border-[#168A45]"
               }"
             >
-              <span class="font-extrabold text-xs sm:text-sm tracking-wide ${isActive ? "text-amber-700" : "text-stone-800"}">
-                ${cat.title}
+              <span class="font-extrabold text-xs sm:text-sm tracking-wide flex items-center gap-2 ${isActive ? "text-white" : "text-[#14532D]"}">
+                <span>${cat.icon}</span>
+                <span>${cat.title}</span>
               </span>
-              <span class="min-w-[2.25rem] h-7 px-2.5 rounded-full bg-[#f3ead8] text-[#b47b22] font-extrabold text-xs inline-flex items-center justify-center">
+              <span class="min-w-[2.25rem] h-7 px-2.5 rounded-full font-extrabold text-xs inline-flex items-center justify-center ${
+                isActive
+                  ? "bg-[#168A45] text-white"
+                  : "bg-white text-[#168A45] border border-[#B7DEC5]/70"
+              }">
                 ${count}
               </span>
             </button>
@@ -2090,15 +2201,19 @@
               type="button"
               onclick="filterCategory('${cat.key}')"
               data-cat="${cat.key}"
-              class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm transition-all ${
+              class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm transition-all ${
                 isActive
-                  ? "font-bold bg-brand-green text-white shadow-sm"
-                  : "font-semibold bg-white text-stone-700 border border-stone-200 hover:border-brand-green"
+                  ? "font-bold bg-[#14532D] text-white border border-[#14532D] shadow-sm"
+                  : "font-semibold bg-[#EAF5EE]/70 text-[#14532D] border border-[#B7DEC5]/70 hover:bg-[#B7DEC5]/40 hover:border-[#168A45]"
               }"
             >
               <span>${cat.icon}</span>
               <span>${cat.pillLabel}</span>
-              <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-white/20 text-white" : "bg-stone-100 text-stone-600"}">${count}</span>
+              <span class="cat-count-badge text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                isActive
+                  ? "bg-[#168A45] text-white"
+                  : "bg-white text-[#168A45] border border-[#B7DEC5]/60"
+              }">${count}</span>
             </button>
           `;
         }).join("");
